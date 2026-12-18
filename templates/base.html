@@ -1,0 +1,46 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Envelope DL</title>
+<link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+<header>
+  <div class="brand"><span class="mark"></span> Envelope DL</div>
+  <nav>
+    <a href="{{ url_for('index') }}" class="{{ 'on' if page=='index' }}">Gerar envelope</a>
+    <a href="{{ url_for('config') }}" class="{{ 'on' if page=='config' }}">Configurações</a>
+  </nav>
+</header>
+<main>
+<div id="flash" class="flash ok" hidden></div>
+{% block content %}{% endblock %}
+</main>
+
+<dialog id="setup">
+  <form method="dialog">
+    <h2>Dados do remetente e contrato</h2>
+    <p class="hint">Estes dados ficam salvos <b>apenas neste navegador</b> (neste computador).
+      O servidor não os armazena: eles só são enviados no momento de gerar o PDF.</p>
+    <label>Remetente (nome) <input name="sender_name" required placeholder="NOME DA EMPRESA S.A." autocomplete="off"></label>
+    <label>Endereço do remetente (uma linha por linha)
+      <textarea name="sender_lines" rows="3" required placeholder="Agência Centro&#10;Rua Exemplo, 100 Centro&#10;00000-000 Cidade – UF"></textarea></label>
+    <div class="row3">
+      <label>Nº do contrato <input name="contract" required inputmode="numeric" placeholder="0000000000" autocomplete="off"></label>
+      <label>UF / DR <input name="dr" required maxlength="3" placeholder="PI" autocomplete="off"></label>
+      <label>Contratante (na chancela) <input name="contractor" placeholder="NOME DA EMPRESA" autocomplete="off"></label>
+    </div>
+    <div class="actions">
+      <button type="button" data-skip>Agora não</button>
+      <button type="submit" class="primary">Salvar neste computador</button>
+    </div>
+  </form>
+</dialog>
+
+<script id="defaults" type="application/json">{{ defaults|tojson }}</script>
+<script src="{{ url_for('static', filename='app.js') }}"></script>
+{% block scripts %}{% endblock %}
+</body>
+</html>

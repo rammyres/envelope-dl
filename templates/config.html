@@ -1,0 +1,213 @@
+{% extends "base.html" %}
+{% block content %}
+<form id="cfg" method="post" target="preview">
+<input type="hidden" name="settings" id="settings">
+<div class="grid">
+<div>
+  <section class="card">
+    <h2>Dados pessoais <small>(salvos só neste navegador)</small></h2>
+    <label>Nome do remetente (negrito) <input name="sender_name"></label>
+    <label>Linhas do endereço (uma por linha)
+      <textarea name="sender_lines" rows="4"></textarea></label>
+    <div class="row3">
+      <label>Nº do contrato <input name="contract"></label>
+      <label>UF / DR <input name="dr" maxlength="3" placeholder="PI → /DR-PI"></label>
+      <label>Contratante (chancela) <input name="contractor"></label>
+    </div>
+  </section>
+
+  <section class="card">
+    <h2>Remetente <small>(impresso ao lado do logo)</small></h2>
+    <label>Rótulo pequeno <input name="sender_label"></label>
+    <div class="row3">
+      <label>X (mm da esquerda) <input name="sender_x"></label>
+      <label>Y (mm do topo) <input name="sender_y"></label>
+      <label>Fonte (pt) <input name="sender_size"></label>
+    </div>
+  </section>
+
+  <section class="card">
+    <h2>Chancela dos Correios</h2>
+    <label class="check"><input type="checkbox" name="chancela_on"> Imprimir chancela</label>
+    <label>Serviço
+      <select name="chancela_type">
+        {% for k, n in {'carta':'Carta (círculo 3,5×3,5 cm)','sedex':'SEDEX (oval 3,5×2,5 cm)','sedex10':'SEDEX 10 (oval 3,5×2,5 cm)','pac':'PAC (retângulo 3,5×2,5 cm)'}.items() %}
+        <option value="{{ k }}">{{ n }}</option>
+        {% endfor %}
+      </select></label>
+    <div class="row3">
+      <label>Carta: diâmetro (mm) <input name="chancela_d"></label>
+      <label>Margem direita (mm) <input name="chancela_right"></label>
+      <label>Margem topo (mm) <input name="chancela_top"></label>
+    </div>
+    <div class="row2">
+      <label>Oval/PAC: largura (mm) <input name="sedex_w"></label>
+      <label>Oval/PAC: altura (mm) <input name="sedex_h"></label>
+    </div>
+    <label class="check"><input type="checkbox" name="show_ar"> Quadro “AR” (aviso de recebimento)</label>
+  </section>
+
+  <section class="card">
+    <h2>Destinatário</h2>
+    <div class="row2">
+      <label>Rótulo <input name="rcpt_label"></label>
+      <label>Fonte (pt) <input name="rcpt_size"></label>
+    </div>
+    <div class="row3">
+      <label>X (mm da esquerda) <input name="rcpt_x"></label>
+      <label>Última linha (mm da base) <input name="rcpt_bottom"></label>
+      <label>Largura máx. (mm) <input name="rcpt_max_width"></label>
+    </div>
+  </section>
+
+  <section class="card">
+    <h2>Verso <small>(remetente impresso atrás)</small></h2>
+    <div class="row3">
+      <label>X (mm da esquerda) <input name="verso_x"></label>
+      <label>Última linha (mm da base) <input name="verso_bottom"></label>
+      <label>Fonte (pt) <input name="verso_size"></label>
+    </div>
+    <label>Orientação do verso
+      <select name="verso_rotation">
+        <option value="0">Paisagem 220×110 (sem giro)</option>
+        <option value="180">Paisagem, girado 180°</option>
+        <option value="90">Retrato 110×220, girado 90°</option>
+        <option value="270">Retrato 110×220, girado 270°</option>
+      </select></label>
+    <div class="row2">
+      <label>Ajuste X do verso (mm) <input name="verso_offset_x"></label>
+      <label>Ajuste Y do verso (mm) <input name="verso_offset_y"></label>
+    </div>
+  </section>
+
+  <section class="card">
+    <h2>AR <small>(aviso de recebimento, PDF separado)</small></h2>
+    <div class="row2">
+      <label>Largura (mm) <input name="ar_w"></label>
+      <label>Altura (mm) <input name="ar_h"></label>
+    </div>
+    <div class="row2">
+      <label>Ajuste X (mm) <input name="ar_offset_x"></label>
+      <label>Ajuste Y (mm) <input name="ar_offset_y"></label>
+    </div>
+    <div class="actions"><button type="button" data-preview="ar">Pré-visualizar AR</button></div>
+  </section>
+
+  <section class="card">
+    <h2>Impressão</h2>
+    <label>Orientação do PDF (frente)
+      <select name="rotation">
+        <option value="0">Paisagem 220×110 (sem giro)</option>
+        <option value="180">Paisagem, girado 180°</option>
+        <option value="90">Retrato 110×220, girado 90°</option>
+        <option value="270">Retrato 110×220, girado 270°</option>
+      </select></label>
+    <div class="row2">
+      <label>Ajuste X (mm) <input name="offset_x"></label>
+      <label>Ajuste Y (mm) <input name="offset_y"></label>
+    </div>
+    <label class="check"><input type="checkbox" name="show_guides"> Desenhar contorno do envelope (teste em papel comum)</label>
+    <div class="actions">
+      <button type="submit" class="primary" id="save">Salvar neste computador</button>
+      <button type="button" data-preview="front">Pré-visualizar frente</button>
+      <button type="button" data-preview="back">Pré-visualizar verso</button>
+    </div>
+  </section>
+
+  <section class="card">
+    <h2>Fontes Banco do Brasil</h2>
+    <p class="hint">As fontes BB são proprietárias e não vêm com o app. Coloque
+      <code>regular.ttf</code> e <code>bold.ttf</code> na pasta <code>fonts/</code> ao lado do
+      <code>docker-compose.yml</code> e reinicie o contêiner. Status:
+      <b>{{ 'fontes BB carregadas' if custom_fonts else 'usando fonte substituta' }}</b>.</p>
+  </section>
+
+  <section class="card">
+    <h2>Dados neste navegador</h2>
+    <p class="hint">Use exportar/importar para levar as configurações a outro computador.</p>
+    <div class="actions">
+      <button type="button" id="export">Exportar (.json)</button>
+      <button type="button" id="import">Importar…</button>
+      <button type="button" id="wipe">Apagar dados</button>
+      <input type="file" id="importfile" accept="application/json" hidden>
+    </div>
+  </section>
+</div>
+<section class="card preview sticky">
+  <h2>Pré-visualização</h2>
+  <iframe name="preview" title="Pré-visualização do PDF"></iframe>
+</section>
+</div>
+</form>
+{% endblock %}
+{% block scripts %}
+<script>
+(function () {
+  const f = document.getElementById('cfg');
+  const names = Object.keys(EnvStore.defaults);
+
+  function populate() {
+    const s = EnvStore.load();
+    for (const k of names) {
+      const el = f.elements[k];
+      if (!el) continue;
+      if (el.type === 'checkbox') el.checked = !!s[k]; else el.value = s[k];
+    }
+  }
+  function collect() {
+    const s = EnvStore.load();
+    for (const k of names) {
+      const el = f.elements[k];
+      if (!el) continue;
+      s[k] = el.type === 'checkbox' ? el.checked : el.value;
+    }
+    return s;
+  }
+  function flash(msg) {
+    const b = document.getElementById('flash');
+    b.textContent = msg; b.hidden = false;
+    setTimeout(() => { b.hidden = true; }, 3000);
+  }
+
+  f.addEventListener('submit', (e) => {          // Salvar: nada vai ao servidor
+    e.preventDefault();
+    flash(EnvStore.save(collect()) ? 'Configurações salvas neste computador.'
+      : 'Armazenamento do navegador bloqueado: valem só até fechar a página.');
+  });
+
+  document.querySelectorAll('[data-preview]').forEach((btn) => {
+    btn.addEventListener('click', () => {
+      const kind = btn.dataset.preview;
+      f.elements.settings.value = JSON.stringify(collect());
+      f.action = '{{ url_for("config_preview") }}' + (kind === 'ar' ? '?ar=1' : '?sides=' + kind);
+      f.submit();
+      f.elements.settings.value = '';
+    });
+  });
+
+  document.getElementById('export').addEventListener('click', () => {
+    const blob = new Blob([JSON.stringify(EnvStore.load(), null, 2)], {type: 'application/json'});
+    const a = document.createElement('a');
+    a.href = URL.createObjectURL(blob); a.download = 'envelope-dl-config.json'; a.click();
+    URL.revokeObjectURL(a.href);
+  });
+  const file = document.getElementById('importfile');
+  document.getElementById('import').addEventListener('click', () => file.click());
+  file.addEventListener('change', async () => {
+    try {
+      const data = JSON.parse(await file.files[0].text());
+      EnvStore.save(Object.assign(EnvStore.load(), data));
+      populate(); flash('Configurações importadas.');
+    } catch (e) { alert('Arquivo inválido.'); }
+    file.value = '';
+  });
+  document.getElementById('wipe').addEventListener('click', () => {
+    if (!confirm('Apagar todas as configurações salvas neste navegador?')) return;
+    EnvStore.clear(); populate(); EnvStore.openSetup();
+  });
+
+  document.addEventListener('settings-changed', populate);
+  populate();
+})();
+</script>
+{% endblock %}
