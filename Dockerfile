@@ -25,5 +25,6 @@ EXPOSE 8000
 HEALTHCHECK --interval=30s --timeout=3s --start-period=10s \
   CMD python -c "import urllib.request as u; u.urlopen('http://127.0.0.1:8000/healthz', timeout=2)" || exit 1
 
-# Sem log de acesso: o servidor não registra requisições nem dados enviados.
-CMD ["gunicorn", "--bind", "0.0.0.0:8000", "--workers", "2", "--access-logfile", "", "app:app"]
+# Sem log de acesso: o gunicorn já não registra requisições por padrão (não passe
+# --access-logfile "", pois a string vazia é tratada como caminho de arquivo e quebra o boot).
+CMD ["gunicorn", "--bind", "0.0.0.0:8000", "--workers", "2", "--no-control-socket", "app:app"]
