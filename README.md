@@ -14,7 +14,7 @@ Em Configurações há exportar/importar (.json) para levar os dados a outro com
 ## Docker Compose
 
     docker compose up -d --build
-    # http://127.0.0.1:8000
+    # http://127.0.0.1:5888
 
 - Porta/endereço: copie `.env.example` para `.env` (`PORT`, `BIND`). Por padrão só `127.0.0.1`.
   Para a rede local, `BIND=0.0.0.0` — use HTTPS atrás de um proxy se expuser fora da rede.
@@ -25,7 +25,7 @@ Em Configurações há exportar/importar (.json) para levar os dados a outro com
 ## Sem Docker
 
     pip install -r requirements.txt
-    python app.py        # http://127.0.0.1:5000
+    python app.py        # http://127.0.0.1:5888
 
 ## Impressão
 
