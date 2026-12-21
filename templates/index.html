@@ -1,39 +1,61 @@
 {% extends "base.html" %}
 {% block content %}
-<div class="grid">
-  <section class="card">
-    <h2>Destinatários</h2>
-    <p class="hint">Um envelope por bloco; separe os blocos com uma linha em branco.
-      1ª linha = nome (negrito), demais = endereço, última = CEP e cidade.</p>
-    <form id="f" method="post" action="{{ url_for('pdf') }}" target="preview">
-      <input type="hidden" name="settings" id="settings">
-      <textarea name="recipients" rows="12" placeholder="ANTONIA APARECIDA DE LIMA RIBEIRO&#10;RUA EXPEDICIONARIOS BRASILEIROS, 1084 – BAIXA GRANDE&#10;57.307-295 ARAPIRACA – AL&#10;&#10;JOÃO DA SILVA&#10;AV. BRASIL, 100&#10;01000-000 SÃO PAULO – SP"></textarea>
-      <label>Chancela
-        <select name="chancela_type" id="chancela_type">
-          {% for k, n in services.items() %}<option value="{{ k }}">{{ n }}</option>{% endfor %}
-        </select></label>
-      <label>Lado a imprimir
-        <select name="sides">
-          <option value="front">Frente (destinatário + chancela)</option>
-          <option value="back">Verso (remetente)</option>
-          <option value="both">Frente e verso (páginas alternadas)</option>
-        </select></label>
-      <label class="check"><input type="checkbox" name="show_ar" id="show_ar"> Imprimir quadro “AR” (aviso de recebimento)</label>
-      <label class="check"><input type="checkbox" name="only_sender"> Imprimir só remetente e chancela (sem destinatário)</label>
-      <div class="actions" id="ar-actions" hidden>
-        <button type="submit" formaction="{{ url_for('ar_pdf') }}" formtarget="preview">Visualizar AR</button>
-        <button type="submit" formaction="{{ url_for('ar_pdf', download=1) }}" formtarget="_self" class="primary">Baixar AR (PDF separado)</button>
+<div class="layout">
+  <form id="f" method="post" action="{{ url_for('pdf') }}" target="preview">
+    <input type="hidden" name="settings" id="settings">
+
+    <div class="list">
+      <button type="button" class="item" id="sender-tile">
+        <span class="avatar"><svg><use href="#i-user"/></svg></span>
+        <span class="grow"><span class="title" id="sender-title">Adicionar remetente</span>
+          <span class="sub" id="sender-sub">Necessário para gerar o envelope</span></span>
+        <svg class="chev"><use href="#i-chev"/></svg>
+      </button>
+    </div>
+
+    <h2 class="section-title">Destinatários <span class="counter" id="count"></span></h2>
+    <div class="card">
+      <textarea class="big" name="recipients" id="recipients" rows="9" autocapitalize="characters" spellcheck="false"
+        placeholder="JOÃO DA SILVA&#10;AV. BRASIL, 100&#10;01000-000 SÃO PAULO – SP&#10;&#10;MARIA SOUZA&#10;RUA DAS FLORES, 25&#10;64000-000 TERESINA – PI"></textarea>
+      <p class="hint">Um envelope por bloco, separados por uma linha em branco. A primeira linha é o nome.</p>
+    </div>
+
+    <h2 class="section-title">Serviço</h2>
+    <div class="chips" role="radiogroup" aria-label="Serviço">
+      {% for k, n in services.items() %}
+      <label><input type="radio" name="chancela_type" value="{{ k }}"><span>{{ n }}</span></label>
+      {% endfor %}
+    </div>
+
+    <h2 class="section-title">Imprimir</h2>
+    <div class="seg" role="radiogroup" aria-label="Lado a imprimir">
+      <label><input type="radio" name="sides" value="front" checked><span>Frente</span></label>
+      <label><input type="radio" name="sides" value="back"><span>Verso</span></label>
+      <label><input type="radio" name="sides" value="both"><span>Ambos</span></label>
+    </div>
+
+    <div class="list" style="margin-top:12px">
+      <label class="switch-row"><span class="grow">Aviso de recebimento (AR)<small>Quadro “AR” no envelope</small></span>
+        <input type="checkbox" class="switch" name="show_ar" id="show_ar"></label>
+      <div class="item" id="ar-actions" hidden>
+        <span class="grow"><span class="title">Formulário AR</span><span class="sub">PDF separado</span></span>
+        <button type="submit" class="small" formaction="{{ url_for('ar_pdf') }}" formtarget="preview" data-view>Ver</button>
+        <button type="submit" class="small primary" formaction="{{ url_for('ar_pdf', download=1) }}" formtarget="_self">Baixar</button>
       </div>
-      <div class="actions">
-        <button type="submit">Visualizar</button>
-        <button type="submit" formaction="{{ url_for('pdf', download=1) }}" formtarget="_self" class="primary">Baixar PDF</button>
-      </div>
-    </form>
-    <p class="hint" id="summary"></p>
-  </section>
-  <section class="card preview">
-    <h2>Pré-visualização <small>(220 × 110 mm)</small></h2>
+      <label class="switch-row"><span class="grow">Sem destinatário<small>Só remetente e chancela</small></span>
+        <input type="checkbox" class="switch" name="only_sender"></label>
+    </div>
+
+    <div class="actionbar">
+      <button type="submit" data-view><svg><use href="#i-eye"/></svg> Visualizar</button>
+      <button type="submit" formaction="{{ url_for('pdf', download=1) }}" formtarget="_self" class="primary"><svg><use href="#i-down"/></svg> Baixar PDF</button>
+    </div>
+  </form>
+
+  <section class="card preview side desktop-only">
+    <h3>Pré-visualização</h3>
     <iframe name="preview" title="Pré-visualização do PDF"></iframe>
+    <p class="empty">Toque em “Visualizar” para ver o envelope aqui (220 × 110 mm).</p>
   </section>
 </div>
 {% endblock %}
@@ -43,29 +65,40 @@
   const f = document.getElementById('f');
   const ar = document.getElementById('show_ar');
   const arBox = document.getElementById('ar-actions');
-  const sum = document.getElementById('summary');
-  const NAMES = {carta: 'Carta', sedex: 'SEDEX', sedex10: 'SEDEX 10', pac: 'PAC'};
+  const rec = document.getElementById('recipients');
+  const count = document.getElementById('count');
 
   function fill() {
     const s = EnvStore.load();
-    document.getElementById('chancela_type').value = s.chancela_type;
+    const r = f.querySelector('input[name=chancela_type][value="' + s.chancela_type + '"]') ||
+              f.querySelector('input[name=chancela_type]');
+    r.checked = true;
     ar.checked = !!s.show_ar;
     arBox.hidden = !ar.checked;
-    const esc = (t) => String(t).replace(/[&<>"]/g, (c) => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
-    sum.innerHTML = s.sender_name
-      ? 'Remetente: <b>' + esc(s.sender_name) + '</b> · contrato <b>' + esc(s.contract) + '/DR-' + esc(s.dr) +
-        '</b> · <a href="#" id="edit-sender">alterar</a> · <a href="{{ url_for("config") }}">mais configurações</a>'
-      : '<a href="#" id="edit-sender">Preencher dados do remetente</a>';
-    document.getElementById('edit-sender').addEventListener('click', (e) => { e.preventDefault(); EnvStore.openSetup(); });
+    const tile = document.getElementById('sender-tile');
+    const ok = !EnvStore.missing(s).length;
+    tile.classList.toggle('warn', !ok);
+    document.getElementById('sender-title').textContent = ok ? s.sender_name : 'Adicionar remetente';
+    document.getElementById('sender-sub').textContent = ok
+      ? 'Contrato ' + s.contract + '/DR-' + s.dr : 'Necessário para gerar o envelope';
   }
+  function updateCount() {
+    const n = rec.value.split(/\n\s*\n/).filter((b) => b.trim()).length;
+    count.textContent = n ? n + (n === 1 ? ' envelope' : ' envelopes') : '';
+  }
+
+  document.getElementById('sender-tile').addEventListener('click', () => EnvStore.openSetup());
   ar.addEventListener('change', () => { arBox.hidden = !ar.checked; });
+  rec.addEventListener('input', updateCount);
   document.addEventListener('settings-changed', fill);
-  fill();
+  fill(); updateCount();
+  EnvStore.mobilePreview(f);
 
   f.addEventListener('submit', (e) => {
     const s = EnvStore.load();
     if (EnvStore.missing(s).length) { e.preventDefault(); EnvStore.openSetup(); return; }
     document.getElementById('settings').value = JSON.stringify(s);
+    document.querySelector('.preview .empty')?.remove();
   });
 })();
 </script>

@@ -2,39 +2,61 @@
 <html lang="pt-BR">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#ffffff">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Envelopes">
 <title>Envelope DL</title>
 <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
 </head>
-<body>
-<header>
-  <div class="brand"><span class="mark"></span> Envelope DL</div>
-  <nav>
-    <a href="{{ url_for('index') }}" class="{{ 'on' if page=='index' }}">Gerar envelope</a>
-    <a href="{{ url_for('config') }}" class="{{ 'on' if page=='config' }}">Configurações</a>
-  </nav>
+<body class="page-{{ page }}">
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <symbol id="i-mail" viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="14" rx="2.5" fill="none" stroke="currentColor" stroke-width="2"/><path d="m4 7 8 6 8-6" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+  <symbol id="i-gear" viewBox="0 0 24 24"><circle cx="12" cy="12" r="3" fill="none" stroke="currentColor" stroke-width="2"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z" fill="none" stroke="currentColor" stroke-width="1.8"/></symbol>
+  <symbol id="i-user" viewBox="0 0 24 24"><circle cx="12" cy="8" r="4" fill="none" stroke="currentColor" stroke-width="2"/><path d="M4 21c1.5-4 4.5-6 8-6s6.5 2 8 6" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></symbol>
+  <symbol id="i-chev" viewBox="0 0 24 24"><path d="m9 6 6 6-6 6" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+  <symbol id="i-eye" viewBox="0 0 24 24"><path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12z" fill="none" stroke="currentColor" stroke-width="2"/><circle cx="12" cy="12" r="3" fill="none" stroke="currentColor" stroke-width="2"/></symbol>
+  <symbol id="i-down" viewBox="0 0 24 24"><path d="M12 4v11m0 0-4.5-4.5M12 15l4.5-4.5M5 20h14" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+</svg>
+
+<header class="appbar">
+  <div class="appbar-in">
+    <a class="brand" href="{{ url_for('index') }}"><span class="mark"></span> Envelope DL</a>
+    <nav class="tabs" aria-label="Seções">
+      <a href="{{ url_for('index') }}" class="{{ 'on' if page=='index' }}">Gerar</a>
+      <a href="{{ url_for('config') }}" class="{{ 'on' if page=='config' }}">Ajustes</a>
+    </nav>
+  </div>
 </header>
+
 <main>
-<div id="flash" class="flash ok" hidden></div>
 {% block content %}{% endblock %}
 </main>
 
-<dialog id="setup">
+<nav class="tabbar" aria-label="Seções">
+  <a href="{{ url_for('index') }}" class="{{ 'on' if page=='index' }}"><svg><use href="#i-mail"/></svg><span>Gerar</span></a>
+  <a href="{{ url_for('config') }}" class="{{ 'on' if page=='config' }}"><svg><use href="#i-gear"/></svg><span>Ajustes</span></a>
+</nav>
+
+<div id="flash" class="toast" role="status" hidden></div>
+
+<dialog id="setup" class="sheet">
   <form method="dialog">
-    <h2>Dados do remetente e contrato</h2>
-    <p class="hint">Estes dados ficam salvos <b>apenas neste navegador</b> (neste computador).
-      O servidor não os armazena: eles só são enviados no momento de gerar o PDF.</p>
-    <label>Remetente (nome) <input name="sender_name" required placeholder="NOME DA EMPRESA S.A." autocomplete="off"></label>
-    <label>Endereço do remetente (uma linha por linha)
+    <div class="grabber"></div>
+    <h2>Seus dados</h2>
+    <p class="hint">Ficam salvos só neste aparelho e são usados apenas para gerar o PDF.</p>
+    <label>Remetente <input name="sender_name" required placeholder="NOME DA EMPRESA S.A." autocomplete="organization"></label>
+    <label>Endereço <small>(uma informação por linha)</small>
       <textarea name="sender_lines" rows="3" required placeholder="Agência Centro&#10;Rua Exemplo, 100 Centro&#10;00000-000 Cidade – UF"></textarea></label>
-    <div class="row3">
+    <div class="row2">
       <label>Nº do contrato <input name="contract" required inputmode="numeric" placeholder="0000000000" autocomplete="off"></label>
       <label>UF / DR <input name="dr" required maxlength="3" placeholder="PI" autocomplete="off"></label>
-      <label>Contratante (na chancela) <input name="contractor" placeholder="NOME DA EMPRESA" autocomplete="off"></label>
     </div>
-    <div class="actions">
-      <button type="button" data-skip>Agora não</button>
-      <button type="submit" class="primary">Salvar neste computador</button>
+    <label>Nome na chancela <input name="contractor" placeholder="NOME DA EMPRESA" autocomplete="off"></label>
+    <div class="sheet-actions">
+      <button type="submit" class="primary block">Salvar</button>
+      <button type="button" class="ghost block" data-skip>Agora não</button>
     </div>
   </form>
 </dialog>
